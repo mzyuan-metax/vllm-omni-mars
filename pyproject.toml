@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# 2026 - Modified by mars Integrated Circuits (Shanghai) Co., Ltd. All Rights Reserved.
+[build-system]
+requires = ["setuptools>=68", "setuptools-scm>=8", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vllm-omni-mars"
+description = "mars adapter plugin for vllm-omni built on top of vllm-mars"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+  { name = "mars Team"}
+]
+dependencies = [
+  "vllm-omni==0.30.0",
+  "vllm_mars==0.30.0",
+]
+dynamic = ["version"]
+
+[project.entry-points."vllm_omni.platform_plugins"]
+mars = "vllm_omni_mars.plugin:mars_omni_platform_plugin"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+"vllm_omni_mars" = ["deploy/*.yaml"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
