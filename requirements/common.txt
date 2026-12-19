@@ -1,0 +1,14 @@
+# Runtime dependencies for the mars platform plugin on vllm-omni 0.32.
+# Keep Transformers and Cache-DiT aligned with Omni's common requirements.
+soundfile
+librosa
+strenum
+av
+onnxruntime
+transformers >= 5.16.1, < 5.20.0
+aenum
+omegaconf
+prettytable
+diffusers
+janus
+cache-dit==1.5.0
