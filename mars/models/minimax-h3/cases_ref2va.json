@@ -1,0 +1,22 @@
+[
+ {
+  "id": "C20_ref2va_5s_832x480",
+  "task": "ref2va",
+  "duration": 5.0,
+  "width": 832,
+  "height": 480,
+  "steps": 6,
+  "seed": 3100,
+  "prompt": "A white cat sits on a beige couch and slowly looks toward the camera as quiet room ambience continues."
+ },
+ {
+  "id": "C21_ref2va_10s_832x480",
+  "task": "ref2va",
+  "duration": 10.0,
+  "width": 832,
+  "height": 480,
+  "steps": 6,
+  "seed": 3101,
+  "prompt": "A white cat sits on a beige couch and slowly looks toward the camera as quiet room ambience continues."
+ }
+]

@@ -1,0 +1,73 @@
+[
+ {
+  "id": "C01_t2va_5s_832x480",
+  "task": "t2va",
+  "duration": 5.0,
+  "width": 832,
+  "height": 480,
+  "aspect_ratio": "16:9",
+  "steps": 6,
+  "seed": 1101,
+  "prompt": "At night, three cats march into a bedroom playing tiny brass instruments, then abruptly file out, with synchronized room ambience."
+ },
+ {
+  "id": "C04_t2va_5s_960x960",
+  "task": "t2va",
+  "duration": 5.0,
+  "width": 960,
+  "height": 960,
+  "aspect_ratio": "1:1",
+  "steps": 6,
+  "seed": 1104,
+  "prompt": "A white cat sits on a beige couch and slowly looks toward the camera as quiet room ambience continues."
+ },
+ {
+  "id": "C06_t2va_15s_832x480",
+  "task": "t2va",
+  "duration": 15.0,
+  "width": 832,
+  "height": 480,
+  "aspect_ratio": "16:9",
+  "steps": 6,
+  "seed": 1106,
+  "prompt": "Ocean waves roll onto a moonlit beach, gulls cry overhead, and a lantern flickers in the coastal wind."
+ },
+ {
+  "id": "C07_i2v_first_5s_832x480",
+  "task": "fl2va",
+  "duration": 5.0,
+  "width": 832,
+  "height": 480,
+  "steps": 6,
+  "seed": 2101,
+  "prompt": "A glowing orange sun rises slowly over a calm blue sea, warm light rippling on the water with gentle ocean ambience."
+ },
+ {
+  "id": "C10_flf2v_5s_832x480",
+  "task": "fl2va",
+  "duration": 5.0,
+  "width": 832,
+  "height": 480,
+  "frame_indices": [
+   0,
+   -1
+  ],
+  "steps": 6,
+  "seed": 3101,
+  "prompt": "The glowing sun moves smoothly across the sky from blue to warm orange, rippling water and gentle ocean ambience."
+ },
+ {
+  "id": "C12_flf2v_15s_832x480",
+  "task": "fl2va",
+  "duration": 15.0,
+  "width": 832,
+  "height": 480,
+  "frame_indices": [
+   0,
+   -1
+  ],
+  "steps": 6,
+  "seed": 3103,
+  "prompt": "The glowing sun moves smoothly across the sky from blue to warm orange, rippling water and gentle ocean ambience."
+ }
+]
