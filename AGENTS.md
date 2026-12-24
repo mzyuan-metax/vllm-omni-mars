@@ -24,7 +24,7 @@ vllm-omni 多模态插件 → Mars HTHPCC 的薄适配层：注册 `vllm_omni.pl
 |---|---|
 | `src/vllm_omni_mars/` | 插件：platform/plugin/patches/worker/deploy YAML |
 | `tests/` | 上游风格测试套件（minimax_h3 / qwen3_* / joy_image 等） |
-| `mars/models/minimax-h3/` | MiniMax-H3 视频生成矩阵测试报告（TEST_REPORT.md） |
+| `mars/models/` | 模型部署覆盖索引（README.md）+ 逐模型报告（minimax-h3/ 等） |
 | `mars/reports/` | 五类覆盖清单（service-api-coverage.md 等） |
 | `mars/tests/minimax_h3_video/` | 视频生成矩阵复现脚本与用例 |
 | `mars/scripts/` | install_deps.sh 等 |
@@ -53,6 +53,9 @@ host 侧 vllm-mars 构建见 `mars-hpcc-vllm`（cu-bridge + `USE_PRECOMPILED_KER
 - MiniMax-H3 视频生成矩阵（真机，单卡/双卡/Ref2VA）：**22/22 + 4/4 通过**，
   详见 `mars/models/minimax-h3/TEST_REPORT.md`；覆盖清单 `mars/reports/service-api-coverage.md`。
 - 测试覆盖明细：服务 API 接口 10/18（支持率 56%，不支持项多为硬件门控/可选权重未获取）。
+- 真机模型库部署盘点（24 目录）：5 模型可部署且已验证（MiniMax-H3 / H3-Image / 双 LoRA /
+  Qwen-Image-2.1）；Qwen3-TTS 注册表支持但 Mars 栈 MRv2 MTP 缺口部署失败；SD1.5 / Wan2.1
+  原始布局不可部署；16 个 LLM/多模态 LLM/GGUF 非 omni 范畴。见 `mars/models/README.md`。
 
 ## 7. 已知限制 / 边界
 

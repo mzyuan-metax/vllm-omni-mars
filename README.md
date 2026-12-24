@@ -54,6 +54,8 @@ vllm-mars 平台/内核/运行时，并挂载一组运行时补丁以适配 Mars
 > MiniMax-H3 视频生成矩阵（5 输入模态 × 5/10/15s × 多分辨率 × 单卡/双卡）22/22 真机通过；
 > 不支持项与原因见清单。详细矩阵与性能数据见
 > [mars/models/minimax-h3/TEST_REPORT.md](mars/models/minimax-h3/TEST_REPORT.md)。
+> 真机模型库在 vllm-omni 上的部署覆盖（24 个模型目录盘点：可部署/注册表支持但部署失败/
+> 不可部署/非 omni 范畴）见 [mars/models/README.md](mars/models/README.md)。
 
 ## 4. 提示词
 
