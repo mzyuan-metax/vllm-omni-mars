@@ -164,5 +164,5 @@ Ref2VA 与 FL2VA 同为单 DiT 层式 offload，耗时/显存随时长与 FL2VA 
 
 ## 7. 复现
 
-复现脚本与用例见本目录 `run_matrix.sh` / `cases_*.json`；先按 §1 启动服务，再
-`BENCH_MODE=<single|dual> BENCH_CASES="$(cat cases_x.json)" python3 run_matrix.py`。
+复现脚本与用例见 `mars/tests/minimax_h3_video/`（`run_matrix.sh` / `cases_*.json`）；先按 §1 启动服务，再
+`BENCH_MODE=<single|dual> BENCH_CASES="$(cat cases_x.json)" bash mars/tests/minimax_h3_video/run_matrix.sh`。

@@ -1,0 +1,64 @@
+# AGENTS.md — vllm-omni-mars
+
+## 1. 仓库概述
+
+vllm-omni 多模态插件 → Mars HTHPCC 的薄适配层：注册 `vllm_omni.platform_plugins` 入口点 +
+运行时补丁集，不修改 vllm-omni 源码。纯 Python wheel。
+
+- **目标栈**：Mars HTHPCC（htcore 架构）；SDK 3.10.2.6。
+- **mars 版本标识**：`vllm0.35.0-hpcc3.10.2.6`（0.35 线）；0.34 线 `vllm0.34.0-hpcc3.10.2.6`；
+  0.32 线 `vllm0.32.0-hpcc3.10.2.6`；0.30 线 `vllm0.30.0-hpcc3.10.2.6`。
+- **分支布局**：`main`（0.32 基线）+ `v0.30.0-dev` / `v0.34.0-dev` / `v0.35.0-dev`；孤儿单提交发布。
+- **host 时代匹配（硬约束）**：omni 插件必须配套时代一致的 vllm-mars + vllm host（独立 venv）；
+  跨时代搭配会在 vllm-core API 漂移处失败（非转换缺陷）。
+
+## 2. 迁移规则与工具
+
+见本地技能 `mars-hpcc-vllm-omni` / `mars-hpcc-vllm` / `mars-hpcc-offline-build` /
+`mars-hpcc-github`。12/12 上游 patch 原样保留约定；环境变量红线统一为 `VLLM_OMNI_MARS_*` 前缀。
+
+## 3. 目录结构
+
+| 目录 | 说明 |
+|---|---|
+| `src/vllm_omni_mars/` | 插件：platform/plugin/patches/worker/deploy YAML |
+| `tests/` | 上游风格测试套件（minimax_h3 / qwen3_* / joy_image 等） |
+| `mars/models/minimax-h3/` | MiniMax-H3 视频生成矩阵测试报告（TEST_REPORT.md） |
+| `mars/reports/` | 五类覆盖清单（service-api-coverage.md 等） |
+| `mars/tests/minimax_h3_video/` | 视频生成矩阵复现脚本与用例 |
+| `mars/scripts/` | install_deps.sh 等 |
+| `mars/PROMPT.md` | 完整提示词 |
+
+## 4. 构建指南
+
+纯 Python 插件：`pip install -e .` 或 wheel（`setup.py` + `pyproject.toml`，版本后缀内嵌分支 sha）。
+host 侧 vllm-mars 构建见 `mars-hpcc-vllm`（cu-bridge + `USE_PRECOMPILED_KERNEL=0`）。
+
+## 5. 已知问题与规避
+
+- **ffprobe 缺 libxcb**：真机 `/opt/hpcc/ffmpeg/bin/ffprobe` 依赖 libxcb-shm/shape/xfixes（镜像裁掉），
+  服务端音频参考路径调用 ffprobe 会 500（exit 127）→ 启动脚本 `LD_LIBRARY_PATH` 追加 xcb-libs 目录。
+- **audio_reference 传参**：base64 data-URL 过长不能作 `curl -F` argv（Argument list too long）→
+  写临时 JSON + `curl -F 'audio_reference=<file'`。
+- **USP 双卡 a2a**：MiniMax-H3 `--usp 2` 默认 copy_engine 直调 CUDA 运行时 API 崩溃 →
+  `--ulysses-a2a-backend nccl`（映射 HCCL）。
+- **LoRA（MiniMaxH3ImagePipeline）**：0.35.0rc1 不支持 diffusers 命名 LoRA 直载；去 `.default.` 中缀
+  转 PEFT 目录后可用 `--lora-path`。
+
+## 6. 验证状态
+
+- 探针 12/12 全绿（probe_rc=0）、CLI rc=0（补丁全挂载、`VLLM_OMNI_MARS_*` 生效）。
+- 生成循环 e2e 通过（OMNI030_E2E_OK）。
+- MiniMax-H3 视频生成矩阵（真机，单卡/双卡/Ref2VA）：**22/22 + 4/4 通过**，
+  详见 `mars/models/minimax-h3/TEST_REPORT.md`；覆盖清单 `mars/reports/service-api-coverage.md`。
+- 测试覆盖明细：服务 API 接口 10/18（支持率 56%，不支持项多为硬件门控/可选权重未获取）。
+
+## 7. 已知限制 / 边界
+
+- FP8/FP4/NVFP4、SAGE/skip-softmax 量化注意力：本平台无对应硬件（硬件门控）。
+- ref2va 参考视频/混合参考、ControlNet、FastH3/Turbo LoRA：未验证/权重未获取。
+- 21:9/4:3/3:4 画幅未单独出 case（共用画布解析路径）。
+
+## 8. 相关技能
+
+`mars-hpcc-vllm-omni`、`mars-hpcc-vllm`、`mars-hpcc-hcoplib`、`mars-hpcc-offline-build`、`mars-hpcc-github`。

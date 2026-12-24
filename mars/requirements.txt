@@ -1,0 +1,19 @@
+# vllm-omni-mars 运行时依赖（0.35 线，精确版本单一事实源）。
+# 离线真机安装：bash mars/scripts/install_deps.sh（--no-index --find-links <wheelhouse>）。
+# 注意：omni 必须配套时代一致的 host（vllm-mars + vllm），独立 venv。
+vllm-omni==0.35.0rc1
+vllm_mars==0.35.0
+hcoplib==0.4.17+gd534fe3.hpcc3.10.2.6.torch2.13.0
+torch==2.13.0+mars3.10.2.6
+transformers>=5.16.1,<5.26.0
+diffusers==0.42.1
+cache-dit==1.5.0
+soundfile
+librosa
+strenum
+av
+onnxruntime
+aenum
+omegaconf
+prettytable
+janus
