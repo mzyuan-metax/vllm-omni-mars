@@ -80,9 +80,14 @@ vllm-omni serve <MODEL_ROOT> --omni --port 8000 \
 | C10d | 首+尾帧生成 | fl2va | 5s | 832×480 | 6 |
 | C12d | 首+尾帧15s | fl2va | 15s | 832×480 | 6 |
 
-### 环境 E3 — Ref2VA 分区（参考图生视频）
+### 环境 E3 — 单卡 Ref2VA 分区（参考图/图+音生视频，`--task-type ref2va`）
 
-未执行：见 §6 已知限制（权重分片不完整，air-gapped 无法补齐）。
+| # | case | 任务 | 时长 | 分辨率 | 输入 | 步数 |
+|---|---|---|---|---|---|---|
+| C20 | 参考图生视频 | ref2va | 5s | 832×480 | 1 图 | 6 |
+| C21 | 参考图生视频 | ref2va | 10s | 832×480 | 1 图 | 6 |
+| C22 | 参考图生视频 | ref2va | 15s | 832×480 | 1 图 | 6 |
+| C23 | 参考图+音频（口型同步） | ref2va | 5s | 832×480 | 1 图 + 3s 参考音频 | 6 |
 
 ## 4. 性能数据
 
@@ -117,6 +122,18 @@ vllm-omni serve <MODEL_ROOT> --omni --port 8000 \
 | C10/C10d | 56.2 | 45.3 | 1.24× | 18688 | 15938 |
 | C12/C12d | 232.0 | 149.5 | 1.55× | 24650 | 20734 |
 
+### E3 单卡 Ref2VA（参考图 / 图+音）
+
+| case | 任务 | 时长 | 输入 | 耗时(s) | 峰值显存(MiB) | 帧数 | 校验 |
+|---|---|---|---|---|---|---|---|
+| C20 | ref2va 图 | 5s | 1 图 | 57.6 | 18446 | 124 | PASS |
+| C21 | ref2va 图 | 10s | 1 图 | 126.7 | 21536 | 243 | PASS |
+| C22 | ref2va 图 | 15s | 1 图 | 226.5 | 24400 | 362 | PASS |
+| C23 | ref2va 图+音 | 5s | 1 图 + 参考音频 | 58.6 | 18578 | 124 | PASS |
+
+Ref2VA 与 FL2VA 同为单 DiT 层式 offload，耗时/显存随时长与 FL2VA 接近；参考音频不增加明显开销
+（C23 58.6s vs C20 57.6s），口型同步路径正常。
+
 ### 规模效应（E1，固定 832×480/6 步）
 
 | 维度 | 取值 → 耗时 |
@@ -128,8 +145,9 @@ vllm-omni serve <MODEL_ROOT> --omni --port 8000 \
 
 ## 5. 结论
 
-- **功能**：文生视频、首帧图生视频、首+尾帧生成视频三类能力在单卡与双卡下全部通过，输出均为
-  H.264 24FPS 视频 + 32kHz 立体声音频，帧数严格对齐 17k+5 网格，全量解码无错误。
+- **功能**：文生视频、首帧图生视频、首+尾帧生成视频三类能力在单卡与双卡下全部通过；Ref2VA
+  分区（参考图、参考图+音频口型同步）在单卡下全部通过。输出均为 H.264 24FPS 视频 +
+  32kHz 立体声音频，帧数严格对齐 17k+5 网格，全量解码无错误。
 - **单卡**即可承载 FL2VA 分区（层式 offload，峰值 ≤24.7 GiB），是低时延首选。
 - **双卡 TP2** 在重负载（15s、960×960）下加速 ~1.5×、图生视频 ~1.2×，且每卡显存更低；
   但在最轻负载（832×480/5s）下因 TP 通信 + offload 开销反而略慢（0.90×）。
@@ -137,10 +155,11 @@ vllm-omni serve <MODEL_ROOT> --omni --port 8000 \
 
 ## 6. 已知限制
 
-- **Ref2VA 分区未测**：`Ref2VA/transformer/model-00006-of-00013.safetensors` 在真机为
-  `.incomplete`（下载不完整），air-gapped 环境无法补齐，服务初始化报
-  `Weight files referenced in index but missing`。属数据可用性限制，非移植缺陷；
-  权重补齐后按同套件 `--task-type ref2va` 复测即可。
+- **Ref2VA 音频参考的 ffprobe 依赖**：`audio_reference` 路径在服务端调用 `ffprobe` 探测参考音频。
+  真机 `/opt/hpcc/ffmpeg/bin/ffprobe` 依赖 `libxcb-shm/shape/xfixes`（镜像裁掉），服务端需把
+  xcb-libs 目录加入 `LD_LIBRARY_PATH`，否则返回 500（`ffprobe ... exit 127`）。已在启动脚本处理。
+- **音频参考传参**：base64 data-URL 过长不能直接作 `curl -F` argv（`Argument list too long`），
+  复现脚本已改为写临时 JSON 文件 + `curl -F 'audio_reference=<file'`。
 - 21:9 / 4:3 / 3:4 画幅未单独出 case（与 16:9/9:16/1:1 共用同一画布解析路径）。
 
 ## 7. 复现

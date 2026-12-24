@@ -29,6 +29,31 @@ def make_ref(name, w, h, color):
         im.save(p)
     return p
 
+
+def make_audio(name, seconds=3.0, rate=32000):
+    """Deterministic two-tone melody wav for ref2va audio-reference cases."""
+    p = OUT / name
+    if not p.exists():
+        import base64
+        import math
+        import wave
+        import numpy as np
+        t = np.linspace(0, seconds, int(rate * seconds), endpoint=False)
+        freq = 440 * (1 + 0.3 * np.sin(2 * math.pi * 0.5 * t))
+        amp = 0.35 * np.minimum(1, np.minimum(t / 0.1, (seconds - t) / 0.2))
+        sig = amp * (np.sin(2 * math.pi * freq * t) + 0.4 * np.sin(2 * math.pi * 660 * t))
+        pcm = (np.clip(sig, -1, 1) * 32767).astype(np.int16)
+        with wave.open(str(p), "wb") as wf:
+            wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(rate)
+            wf.writeframes(pcm.tobytes())
+    return p
+
+
+def audio_data_url(path):
+    import base64
+    b64 = base64.b64encode(Path(path).read_bytes()).decode()
+    return "data:audio/wav;base64," + b64
+
 def run_case(c):
     cid = c["id"]
     w, h = c["width"], c["height"]
@@ -54,6 +79,15 @@ def run_case(c):
                     "-F", f"input_references=@{last};type=image/png"]
         else:
             cmd += ["-F", f"input_reference=@{first};type=image/png"]
+    elif c["task"] == "ref2va":
+        cmd += ["-F", f"input_reference=@{first};type=image/png"]
+        if c.get("audio"):
+            apath = c["audio"]
+            apath = apath if os.path.isabs(apath) else str(make_audio(c["audio"]))
+            # The base64 data URL is too long for a curl -F argv; pass it via a file.
+            aref = OUT / f"{cid}_audio_ref.json"
+            aref.write_text(json.dumps({"audio_url": audio_data_url(apath)}))
+            cmd += ["-F", f"audio_reference=<{aref}"]
     mp4 = OUT / f"{cid}.mp4"
     t0 = time.time()
     with open(mp4, "wb") as fo:

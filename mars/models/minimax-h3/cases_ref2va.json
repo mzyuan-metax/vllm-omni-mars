@@ -1,22 +1,6 @@
 [
- {
-  "id": "C20_ref2va_5s_832x480",
-  "task": "ref2va",
-  "duration": 5.0,
-  "width": 832,
-  "height": 480,
-  "steps": 6,
-  "seed": 3100,
-  "prompt": "A white cat sits on a beige couch and slowly looks toward the camera as quiet room ambience continues."
- },
- {
-  "id": "C21_ref2va_10s_832x480",
-  "task": "ref2va",
-  "duration": 10.0,
-  "width": 832,
-  "height": 480,
-  "steps": 6,
-  "seed": 3101,
-  "prompt": "A white cat sits on a beige couch and slowly looks toward the camera as quiet room ambience continues."
- }
+ {"id":"C20_ref2va_img_5s","task":"ref2va","duration":5.0,"width":832,"height":480,"steps":6,"seed":3100,"prompt":"A white cat sits on a beige couch and slowly looks toward the camera as quiet room ambience continues."},
+ {"id":"C21_ref2va_img_10s","task":"ref2va","duration":10.0,"width":832,"height":480,"steps":6,"seed":3101,"prompt":"A white cat sits on a beige couch and slowly looks toward the camera as quiet room ambience continues."},
+ {"id":"C22_ref2va_img_15s","task":"ref2va","duration":15.0,"width":832,"height":480,"steps":6,"seed":3102,"prompt":"A white cat sits on a beige couch and slowly looks toward the camera as quiet room ambience continues."},
+ {"id":"C23_ref2va_img_audio_5s","task":"ref2va","duration":5.0,"width":832,"height":480,"steps":6,"seed":3103,"audio":"ref_audio.wav","prompt":"A white cat with black mustache and eyebrow markings sits on a beige couch, lip-syncing precisely to the reference melody as the room ambience continues."}
 ]
