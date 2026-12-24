@@ -1,96 +1,97 @@
 # vllm-omni-mars
 
-## 1. 概述
+## 1. Overview
 
-vllm-omni-mars 是一个薄适配插件，让 **vllm-omni**（多阶段多模态推理框架）无需修改任何上游源码即可运行在
-**Mars HTHPCC** 平台：它通过 `vllm_omni.platform_plugins` 入口点注册 Mars 平台插件，复用已安装的
-vllm-mars 平台/内核/运行时，并挂载一组运行时补丁以适配 Mars 栈。覆盖视频/图像/音频生成等多模态管线
-（MiniMax-H3、Wan2.2、Qwen3-Omni、Qwen3-TTS、JoyImage 等）。
+vllm-omni-mars is a thin adapter plugin that runs **vllm-omni** (multi-stage multimodal
+inference) on the **Mars HTHPCC** platform without modifying any vllm-omni source file: it
+registers a Mars platform plugin through the `vllm_omni.platform_plugins` entry point, reuses
+the installed vllm-mars platform / kernels / runtime, and mounts a runtime patch set for the
+Mars stack. It covers video / image / audio generation pipelines (MiniMax-H3 video+audio,
+MiniMax-Music3 music, Wan2.2, Qwen3-Omni, Qwen3-TTS, JoyImage).
 
-> 上游源：[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni)（Apache-2.0）。
+> Upstream source: [vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni) (Apache-2.0).
 
-### 版本
+### Version
 
-| 分支 | 版本 | 特性要点 |
+| Branch | Version | Highlights |
 |---|---|---|
-| `main` | 0.35.0 | 当前最新线（同 `v0.35.0-dev`）：MiniMax-H3 视频生成矩阵真机验证 |
-| `v0.34.0-dev` | 0.34.0 | 0.34 线，缓存补丁 backport |
-| `v0.30.0-dev` | 0.30.0 | 老线 |
+| `v0.35.0-dev` (this branch) | 0.35.0 | MiniMax-H3 video matrix + MiniMax-Music3 music verified on real Mars GPUs |
 
-> 0.32 基线由 `v0.32.0` tag 保留；版本线与发布标识（含 SDK 版本）见 [AGENTS.md](AGENTS.md) 与 tags，本节只记上游版本。
+> Version lines and release identifiers (incl. SDK version) live in [AGENTS.md](AGENTS.md) and
+> tags; this section records upstream versions only.
 
-## 2. 特性
+## 2. Features
 
-**支持**：
-- Mars 平台插件注册（`vllm_omni.platform_plugins`），对 vllm-omni 源码零侵入
-- 运行时补丁集（12/12 原样保留）：MiniMax-H3 同步/关键帧 rank-local、Qwen3-TTS 守卫、
-  cuDNN/SDPA mask、MRV2 输出流、transformers KV cache 等
-- 多模态生成管线：MiniMax-H3（t2va/fl2va/ref2va 视频+原生立体声音频）、Wan2.2、
-  Qwen3-Omni、Qwen3-TTS、JoyImage 图像编辑
-- OpenAI 兼容服务：`/v1/videos/sync`、`/v1/images/generations`、`/v1/chat/completions` 等
-- 单卡 / 双卡（TP2）层式 offload 部署
-- 环境变量开关（`VLLM_OMNI_MARS_*` 共 14 项）
+**Supported**:
+- Mars platform plugin registration (`vllm_omni.platform_plugins`), zero-intrusion on vllm-omni source
+- Runtime patch set (12/12 upstream patches preserved as-is): MiniMax-H3 sync / rank-local keyframes,
+  Qwen3-TTS guards, cuDNN / SDPA mask, MRV2 output stream, transformers KV cache, etc.
+- Generation pipelines: MiniMax-H3 (t2va / fl2va / ref2va video + native stereo audio),
+  MiniMax-Music3 (lyrics+caption music, wav/mp3, SSE streaming), Wan2.2, Qwen3-Omni,
+  Qwen3-TTS, JoyImage image editing
+- OpenAI-compatible serving: `/v1/videos/sync`, `/v1/audio/speech`, `/v1/images/generations`,
+  `/v1/chat/completions`, etc.
+- Single-GPU and dual-GPU (TP2) layer-wise offload deployment
+- Environment switches (`VLLM_OMNI_MARS_*`, 14 variables)
 
-**不支持 / 已知限制**：
-- 非 Mars 平台（请使用上游对应平台插件）
-- FP8/FP4/NVFP4 量化（本平台无对应硬件，硬件门控）
-- SAGE / skip-softmax 量化注意力（Blackwell-only，硬件门控）
-- FastH3 / Turbo LoRA 加速权重（可选权重未获取）
-- NPU 专属路径（Ascend 等，与本插件无关）
+**Unsupported / known limits**:
+- Non-Mars platforms (use the upstream platform plugin for those)
+- FP8 / FP4 / NVFP4 quantization and SAGE / skip-softmax quantized attention (hardware-gated)
+- FastH3 / Turbo LoRA acceleration weights (optional weights not obtained)
+- SD1.x native pipeline and original-Wan-layout checkpoints (registry / layout limits)
 
-## 3. 功能
+## 3. Capabilities
 
-- 文生视频 + 同步音频（MiniMax-H3 t2va）
-- 图生视频（首帧 / 首+尾帧插帧）
-- 参考图 / 参考图+音频（口型同步）生成
-- 图像生成/编辑（JoyImage）、语音合成（Qwen3-TTS）、多模态对话（Qwen3-Omni）
+- Text-to-video with synchronized audio; first-frame / first+last-frame image-to-video;
+  reference-image and reference-image+audio (lip-sync) generation
+- Lyrics+caption music generation with streaming (SSE) and concurrent requests
+- Image generation / editing (JoyImage), speech synthesis (Qwen3-TTS), multimodal chat (Qwen3-Omni)
 
-**测试覆盖**（项目有什么测什么；仅涉及服务 API 接口一类）：
+**Test coverage** (only categories the project touches):
 
-| 覆盖类别 | 覆盖率 | 清单 |
+| Coverage category | Coverage | List |
 |---|---|---|
-| 服务 API 接口 | 10/18（支持率 56%；真机用例 22/22 通过） | [service-api-coverage.md](mars/reports/service-api-coverage.md) |
+| Service API interfaces | 15/26 (57.7%; real-machine cases 22/22 + 4/4 + 11/11 pass) | [service-api-coverage.md](mars/reports/service-api-coverage.md) |
 
-> MiniMax-H3 视频生成矩阵（5 输入模态 × 5/10/15s × 多分辨率 × 单卡/双卡）22/22 真机通过；
-> 不支持项与原因见清单。详细矩阵与性能数据见
-> [mars/models/minimax-h3/TEST_REPORT.md](mars/models/minimax-h3/TEST_REPORT.md)。
-> 真机模型库在 vllm-omni 上的部署覆盖（24 个模型目录盘点：可部署/注册表支持但部署失败/
-> 不可部署/非 omni 范畴）见 [mars/models/README.md](mars/models/README.md)。
+> MiniMax-H3 matrix (5 input modalities × 5/10/15s × multi-resolution × single/dual GPU) and
+> MiniMax-Music3 suite (7 positive + 4 negative-validation cases) all pass on real Mars GPUs;
+> per-item four-state lists in [mars/docs/SERVICE-API-ITEMS.md](mars/docs/SERVICE-API-ITEMS.md),
+> model reports in [mars/models/](mars/models/README.md), performance ledger in
+> [mars/PERF.md](mars/PERF.md).
 
-## 4. 提示词
+## 4. Prompt
 
-复制以下提示词给 AI agent（完整版与约束见 [mars/PROMPT.md](mars/PROMPT.md)）：
+Copy this prompt to an AI agent (full version and constraints in [mars/PROMPT.md](mars/PROMPT.md)):
 
 ```text
-在 Mars HTHPCC 真机环境安装并验证 vllm-omni-mars，按序执行、每步报告结果、失败即止：
-1. 检测运行环境：<GPU 驱动 / SDK 在位检查>；
-2. 下载源码：<git clone / wheel 获取>；
-3. 编译：<纯 Python 插件，pip install 无需编译>；
-4. 安装：<pip install vllm-omni-mars wheel（配套时代一致 vllm-mars/vllm-omni）>；
-5. 运行 Demo 并验证：<vllm-omni serve MiniMax-H3 + /v1/videos/sync 生成>。
+Install and verify vllm-omni-mars on a Mars HTHPCC real-machine environment, step by step,
+reporting each step and stopping on failure:
+1. Detect environment: <GPU driver / SDK presence check>;
+2. Fetch source: <git clone / wheel>;
+3. Build: <pure-Python plugin, pip install, no compile>;
+4. Install: <pip install the vllm-omni-mars wheel with era-matched vllm-mars / vllm-omni>;
+5. Run demo and verify: <vllm-omni serve MiniMax-H3 + /v1/videos/sync generation>.
 ```
 
-## 5. 编译
-
-前置条件：需配套时代一致的 vllm-mars + vllm-omni host（独立 venv）；本插件为纯 Python，无需编译。
+## 5. Build
 
 ```bash
-pip install -e .          # 或 pip install vllm_omni_mars-*.whl
+pip install -e .            # or: pip install vllm_omni_mars-*.whl
 ```
 
-完整构建环境、依赖与实机注意事项见 [AGENTS.md](AGENTS.md)。
+Detailed build / install steps (incl. offline wheelhouse) in [mars/QUICK_START.md](mars/QUICK_START.md).
 
-## 6. 验证
+## 6. Verification
 
 ```bash
 python -c "from importlib.metadata import entry_points; print(entry_points(group='vllm_omni.platform_plugins'))"
-bash mars/tests/minimax_h3_video/run_matrix.sh   # 服务就绪后跑视频生成矩阵
+BENCH_MODE=single bash mars/tests/minimax_h3_video/run_matrix.sh
+python mars/tests/minimax_music/music_cases.py
 ```
 
-测试条件：Mars GPU / 环境 / 数据条件；逐项测试数据见 [AGENTS.md](AGENTS.md) 与
-[mars/models/minimax-h3/TEST_REPORT.md](mars/models/minimax-h3/TEST_REPORT.md)，覆盖率清单在 mars/reports/。
+Detailed verification conditions and per-item data in [AGENTS.md](AGENTS.md) and [mars/PERF.md](mars/PERF.md).
 
-## 7. 运行（Demo）
+## 7. Run (Demo)
 
 ```bash
 vllm-omni serve <MODEL_ROOT> --omni --port 8000 --task-type fl2va --num-gpus 1 \
@@ -101,34 +102,30 @@ curl -X POST http://127.0.0.1:8000/v1/videos/sync \
   -F 'extra_params={"task":"t2va","duration":5.0,"audio_flow_shift":3.0}' -o out.mp4
 ```
 
-- Demo 案例：MiniMax-H3 文生视频 / 首帧 / 首+尾帧 / 参考图（`mars/tests/minimax_h3_video/cases_*.json` + `run_matrix.sh`）
-- 模型：MiniMax-H3（已验证）；Wan2.2 / Qwen3-Omni / Qwen3-TTS / JoyImage（插件覆盖）
-- 性能概要：单卡 5s/832×480 ≈ 49s；双卡重负载（15s、960×960）≈ 1.5× 加速，详见 TEST_REPORT.md
+Demo case folders (entry + data + recorded result + README) in [mars/samples/](mars/samples/README.md);
+detailed run instructions in [mars/QUICK_START.md](mars/QUICK_START.md).
 
 ## 8. Requirements
 
-**硬件**：Mars GPU（单卡 64 GiB 可承载 FL2VA 层式 offload；双卡 TP2 用于重负载/显存不足）。
+**Hardware**: Mars GPU (single 64 GiB card carries FL2VA layer offload; dual-GPU TP2 for heavy loads).
 
-**软件门槛**：HTHPCC SDK ≥ 3.10（确切构建版本见 [AGENTS.md](AGENTS.md)）；Linux、Python ≥ 3.12。
+**Software floor**: HTHPCC SDK ≥ 3.10 (exact build version in [AGENTS.md](AGENTS.md)); Linux, Python ≥ 3.12.
 
-**关键依赖**（完整精确版本见依赖文件，安装见 `mars/scripts/install_deps.sh`）：
+**Key dependencies** (exact versions in [mars/requirements.txt](mars/requirements.txt); install via
+`mars/scripts/install_deps.sh`):
 
-| 依赖 | 版本 | 说明 |
+| Dependency | Version | Notes |
 |---|---|---|
-| [vllm-mars](https://github.com/mzyuan-metax/vllm-mars) | 0.35.0 | 时代一致 host 平台 |
-| [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 0.4.17 | 算子底座 |
-| vllm-omni（上游） | 0.35.0rc1 | 多模态框架 |
-| transformers | 5.16.1–5.25.x | 文本编码器 |
-| torch | 2.13（mars 构建） | 运行时 |
+| [vllm-mars](https://github.com/mzyuan-metax/vllm-mars) | 0.35.0 | era-matched host platform |
+| [hcoplib](https://github.com/mzyuan-metax/hcoplib) | 0.4.17 | operator backend |
+| vllm-omni (upstream) | 0.35.0rc1 | multimodal framework |
+| transformers | 5.16.1–5.25.x | text encoder |
+| torch | 2.13 (mars build) | runtime |
 
-> mars 生态依赖只记上游版本、不带 SDK 标识；精确 SDK 版本由依赖文件与安装包名承载。
+## 9. Release status
 
-依赖文件：[mars/requirements.txt](mars/requirements.txt)。
-
-## 9. Release 情况
-
-各版本以 tag 发布，预编译 wheel 见附件；见 [Releases](../../releases) 页。
-许可与引用：上游 vllm-omni 为 Apache-2.0 许可（见源码 SPDX 头与上游仓库）。
+Released per tag with prebuilt wheel attachments; see the [Releases](../../releases) page.
+License and citation: upstream vllm-omni is Apache-2.0 (see source SPDX headers and upstream repo).
 
 ## Disclaimer / 免责声明
 

@@ -1,0 +1,14 @@
+2026-12-24 real-machine recorded excerpt (dual GPU: stage0->GPU0, stage1->GPU1):
+
+M1 zh (200 frames budget, wav):
+  status 200, wall 12.99s
+  verify: codec pcm_s16le rate 32000 ch 2 dur 7.999281 fmt wav decode_rc 0 mean_db -17.6
+
+M3 zh 20s (500 frames):
+  status 200, wall 27.26s; dur 20.015625 decode_rc 0 mean_db -17.1
+
+M4 stream=true (SSE):
+  status 200, TTFA 10.93s; reconstructed wav dur 7.999281 decode_rc 0
+  done event: duration 7.999, usage output_tokens 201
+
+M10 mp3: status 200, codec mp3 rate 32000 ch 2 dur 8.064 decode_rc 0 mean_db -22.4

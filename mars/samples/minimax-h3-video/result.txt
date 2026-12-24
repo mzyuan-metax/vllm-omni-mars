@@ -1,0 +1,12 @@
+2026-12-24 real-machine recorded excerpts (single GPU, layer offload):
+
+t2va (C01, 832x480, 5s, 6 steps):
+  x-inference-time-s: 49.351   x-peak-memory-mb: 18128
+  stream: h264 video 832x480@24/1 nb_frames=124 + aac audio 32000Hz 2ch
+  decode: ffmpeg -map 0:v:0 -map 0:a:0 -f null - rc=0; mean_volume -35.1 dB (non-silent)
+
+fl2va first frame (C07, 832x480, 5s, 6 steps):
+  x-inference-time-s: 53.090   x-peak-memory-mb: 18554
+  stream: h264 832x480@24/1 f=124 + aac 32000/2; decode rc=0
+
+dual GPU TP2 comparison (C01d): x-inference-time-s 54.991 (per-card 15278 MiB)

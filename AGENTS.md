@@ -26,7 +26,12 @@ vllm-omni 多模态插件 → Mars HTHPCC 的薄适配层：注册 `vllm_omni.pl
 | `tests/` | 上游风格测试套件（minimax_h3 / qwen3_* / joy_image 等） |
 | `mars/models/` | 模型部署覆盖索引（README.md）+ 逐模型报告（minimax-h3/ 等） |
 | `mars/reports/` | 五类覆盖清单（service-api-coverage.md 等） |
+| `mars/docs/` | 逐项四态清单 + PORT-HISTORY / KNOWN-ISSUES / PORT-DIFF / UPSTREAM-TRACK |
+| `mars/benchmarks/` | 性能基准原始数据（raw/ 真机逐 case 响应头与用例日志） |
+| `mars/samples/` | Demo 案例（一案例一文件夹：入口+数据+结果+README） |
 | `mars/tests/minimax_h3_video/` | 视频生成矩阵复现脚本与用例 |
+| `mars/tests/minimax_music/` | 音乐生成用例复现脚本 |
+| `mars/QUICK_START.md` / `ENV.md` / `PERF.md` / `README.md` | 详细步骤 / 环境快照 / 性能台账 / 目录说明 |
 | `mars/scripts/` | install_deps.sh 等 |
 | `mars/PROMPT.md` | 完整提示词 |
 
@@ -58,7 +63,9 @@ host 侧 vllm-mars 构建见 `mars-hpcc-vllm`（cu-bridge + `USE_PRECOMPILED_KER
 - 生成循环 e2e 通过（OMNI030_E2E_OK）。
 - MiniMax-H3 视频生成矩阵（真机，单卡/双卡/Ref2VA）：**22/22 + 4/4 通过**，
   详见 `mars/models/minimax-h3/TEST_REPORT.md`；覆盖清单 `mars/reports/service-api-coverage.md`。
-- 测试覆盖明细：服务 API 接口 10/18（支持率 56%，不支持项多为硬件门控/可选权重未获取）。
+- 测试覆盖明细：服务 API 接口 **15/26（支持率 57.7%，四态口径）**；真机用例 22/22 + 4/4 + 11/11。
+  逐项四态清单 `mars/docs/SERVICE-API-ITEMS.md`；基准原始数据 `mars/benchmarks/raw/`；
+  性能台账 `mars/PERF.md`。
 - MiniMax-Music3 音乐生成（真机双卡，`/v1/audio/speech`）：**11/11 例通过**（中/英文歌词、
   8s/20s、wav/mp3、流式 SSE、并发 ×2、4 负向校验），详见
   `mars/models/minimax-music/TEST_REPORT.md`；复现脚本 `mars/tests/minimax_music/music_cases.py`。
@@ -66,6 +73,16 @@ host 侧 vllm-mars 构建见 `mars-hpcc-vllm`（cu-bridge + `USE_PRECOMPILED_KER
   Qwen-Image-2.1 / MiniMax-Music3）；Qwen3-TTS 注册表支持但 Mars 栈 MRv2 MTP 缺口部署失败；
   SD1.5 / Wan2.1 原始布局不可部署；16 个 LLM/多模态 LLM/GGUF 非 omni 范畴。
   见 `mars/models/README.md`。
+
+### 审计记录
+
+| 日期 | 场景 | 对象 | 结论 | 命中/误报定性 | 处理 |
+|---|---|---|---|---|---|
+| 2026-12-23 | 推送前全树 | vllm-omni-mars（d97bdd9 前树） | PASS | 0 命中 | 推送 |
+| 2026-12-24 | 推送前全树 | vllm-omni-mars（cb9269e，music3 报告） | PASS | 0 命中 | 推送 |
+| 2026-12-24 | 推送前全树 | vllm-omni-mars（本次规范整改提交） | PASS | 0 命中 | 推送 |
+
+> 审计日志仅记于本文件与 `mars-hpcc-agents/skills/CHANGELOG.md` ledger；README 不承载审计过程。
 
 ## 7. 已知限制 / 边界
 

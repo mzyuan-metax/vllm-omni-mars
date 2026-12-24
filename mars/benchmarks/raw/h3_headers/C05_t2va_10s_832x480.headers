@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+date: Wed, 23 Dec 2026 08:53:10 GMT
+server: uvicorn
+x-request-id: video_sync-a55c8b04b2a1451a
+x-model: /mnt/data1/models/MiniMax-H3
+x-inference-time-s: 121.351
+x-stage-durations: {"queue_wait_ms":1.0195689974352717,"stage_0_gen_ms":121346.7425560084}
+x-peak-memory-mb: 20888.000
+content-length: 4818523
+content-type: video/mp4
+vary: Origin
+
