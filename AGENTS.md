@@ -45,6 +45,12 @@ host 侧 vllm-mars 构建见 `mars-hpcc-vllm`（cu-bridge + `USE_PRECOMPILED_KER
   `--ulysses-a2a-backend nccl`（映射 HCCL）。
 - **LoRA（MiniMaxH3ImagePipeline）**：0.35.0rc1 不支持 diffusers 命名 LoRA 直载；去 `.default.` 中缀
   转 PEFT 目录后可用 `--lora-path`。
+- **MiniMax-Music3 单卡 YAML 不可用（64 GiB 卡）**：默认 `minimax_music3.yaml` 按 140 GB 卡标定，
+  stage-1 `gpu_memory_utilization: 0.2` ≈12.8 GiB 容不下 ≈19.6 GiB acoustic 权重 → stage-1 初始化
+  静默卡死、stage_init_timeout 失败；64 GiB 卡必须 `--deploy-config minimax_music3_2gpu.yaml`
+  （0.85/0.6）或上调 stage-1 gmu。
+- **MiniMax-Music3 流式为 SSE**：`/v1/audio/speech` `stream=true` 返回 `speech.audio.delta`
+  base64 分块（25 fps / 8s 窗口）+ `speech.audio.done`，非裸字节流；客户端需解析 SSE 拼接。
 
 ## 6. 验证状态
 
@@ -53,9 +59,13 @@ host 侧 vllm-mars 构建见 `mars-hpcc-vllm`（cu-bridge + `USE_PRECOMPILED_KER
 - MiniMax-H3 视频生成矩阵（真机，单卡/双卡/Ref2VA）：**22/22 + 4/4 通过**，
   详见 `mars/models/minimax-h3/TEST_REPORT.md`；覆盖清单 `mars/reports/service-api-coverage.md`。
 - 测试覆盖明细：服务 API 接口 10/18（支持率 56%，不支持项多为硬件门控/可选权重未获取）。
-- 真机模型库部署盘点（24 目录）：5 模型可部署且已验证（MiniMax-H3 / H3-Image / 双 LoRA /
-  Qwen-Image-2.1）；Qwen3-TTS 注册表支持但 Mars 栈 MRv2 MTP 缺口部署失败；SD1.5 / Wan2.1
-  原始布局不可部署；16 个 LLM/多模态 LLM/GGUF 非 omni 范畴。见 `mars/models/README.md`。
+- MiniMax-Music3 音乐生成（真机双卡，`/v1/audio/speech`）：**11/11 例通过**（中/英文歌词、
+  8s/20s、wav/mp3、流式 SSE、并发 ×2、4 负向校验），详见
+  `mars/models/minimax-music/TEST_REPORT.md`；复现脚本 `mars/tests/minimax_music/music_cases.py`。
+- 真机模型库部署盘点（25 目录）：6 模型可部署且已验证（MiniMax-H3 / H3-Image / 双 LoRA /
+  Qwen-Image-2.1 / MiniMax-Music3）；Qwen3-TTS 注册表支持但 Mars 栈 MRv2 MTP 缺口部署失败；
+  SD1.5 / Wan2.1 原始布局不可部署；16 个 LLM/多模态 LLM/GGUF 非 omni 范畴。
+  见 `mars/models/README.md`。
 
 ## 7. 已知限制 / 边界
 
