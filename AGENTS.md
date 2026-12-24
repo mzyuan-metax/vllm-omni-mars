@@ -8,7 +8,8 @@ vllm-omni 多模态插件 → Mars HTHPCC 的薄适配层：注册 `vllm_omni.pl
 - **目标栈**：Mars HTHPCC（htcore 架构）；SDK 3.10.2.6。
 - **mars 版本标识**：`vllm0.35.0-hpcc3.10.2.6`（0.35 线）；0.34 线 `vllm0.34.0-hpcc3.10.2.6`；
   0.32 线 `vllm0.32.0-hpcc3.10.2.6`；0.30 线 `vllm0.30.0-hpcc3.10.2.6`。
-- **分支布局**：`main`（0.32 基线）+ `v0.30.0-dev` / `v0.34.0-dev` / `v0.35.0-dev`；孤儿单提交发布。
+- **分支布局**：`main`（0.35 最新线，同 `v0.35.0-dev`）+ `v0.30.0-dev` / `v0.34.0-dev`；
+  0.32 基线由 `v0.32.0` tag 保留；孤儿单提交发布。
 - **host 时代匹配（硬约束）**：omni 插件必须配套时代一致的 vllm-mars + vllm host（独立 venv）；
   跨时代搭配会在 vllm-core API 漂移处失败（非转换缺陷）。
 
