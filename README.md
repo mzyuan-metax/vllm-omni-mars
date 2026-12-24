@@ -1,5 +1,7 @@
 # vllm-omni-mars
 
+[中文版](README_CN.md)
+
 ## 1. Overview
 
 vllm-omni-mars is a thin adapter plugin that runs **vllm-omni** (multi-stage multimodal
@@ -13,9 +15,12 @@ MiniMax-Music3 music, Wan2.2, Qwen3-Omni, Qwen3-TTS, JoyImage).
 
 ### Version
 
-| Branch | Version | Highlights |
-|---|---|---|
-| `v0.35.0-dev` (this branch) | 0.35.0 | MiniMax-H3 video matrix + MiniMax-Music3 music verified on real Mars GPUs |
+| Branch | Upstream version | Status | Highlights |
+|---|---|---|---|
+| `main` (this branch, 0.35 line) | 0.35.0 | active | MiniMax-H3 video matrix + MiniMax-Music3 music verified on real Mars GPUs |
+| `v0.34.0-dev` | 0.34.0 | maintained | 0.34 line |
+| `v0.32.0` tag | 0.32.0 | historical baseline | 0.32 line |
+| `v0.30.0-dev` | 0.30.0 | historical | 0.30 line |
 
 > Version lines and release identifiers (incl. SDK version) live in [AGENTS.md](AGENTS.md) and
 > tags; this section records upstream versions only.
