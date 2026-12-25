@@ -74,6 +74,13 @@ host 侧 vllm-mars 构建见 `mars-hpcc-vllm`（cu-bridge + `USE_PRECOMPILED_KER
   SD1.5 / Wan2.1 原始布局不可部署；16 个 LLM/多模态 LLM/GGUF 非 omni 范畴。
   见 `mars/models/README.md`。
 
+### 6A. 功能测试闭环与 runner 记录（2026-12-25，§5A；AGENTS 承载不写入 README）
+
+| 日期 | 场景 | 结论 | 说明与处理 |
+|---|---|---|---|
+| 2026-12-25 | 一键 runner 入库（`mars/tests/run_all.sh`）+ 真机终验 | **ALL PASS** | 契约探针：vllm 0.30.0 + vllm_omni 0.30.0 导入 + `vllm_omni.platform_plugins` entry-point 注册（`mars -> vllm_omni_mars.plugin:mars_omni_platform_plugin`）+ 插件目标模块可导入 + hcoplib 0.4.17 兼容核验 + `vllm-omni --help` CLI rc=0；e2e 步门控 SKIP（既有证据：探针 12/12 + OMNI030_E2E_OK + H3 矩阵 22/22+4/4 + Music3 11/11，§6） |
+| 2026-12-25 | 探针 bring-up 两坑修复入档 | documented | (1) 0.30 线无 `vllm_omni.models`/`vllm_omni.patches` 模块（模型/补丁面在插件包与 entry-point 承载）——探针改 entry-point + 目标模块核验；(2) 推送卫生 PYTHONDONTWRITEBYTECODE=1 已入 runner env |
+
 ### 审计记录
 
 | 日期 | 场景 | 对象 | 结论 | 命中/误报定性 | 处理 |
